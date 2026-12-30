@@ -1,0 +1,283 @@
+<Window x:Class="UniversalLauncher.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:local="clr-namespace:UniversalLauncher" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Universal Launcher" Width="1420" Height="880" MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Show" />
+    <!-- the box of a game on a card: its cover on the cover's own colours, whatever shape it has -->
+    <Style x:Key="CoverButton" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border CornerRadius="10,10,0,0" Background="{Binding Picture, Converter={x:Static local:PictureConverter.Glow}}" />
+              <Border CornerRadius="10,10,0,0">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#66101418" /><GradientStop Color="#D0101418" Offset="1" /></LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <Image Source="{Binding Icon}" MaxWidth="96" MaxHeight="96" StretchDirection="DownOnly" RenderOptions.BitmapScalingMode="HighQuality" />
+              <Image x:Name="Box" Margin="12,14,12,12" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5"
+                     Source="{Binding Picture, Converter={x:Static local:PictureConverter.Cover}}">
+                <Image.RenderTransform><ScaleTransform /></Image.RenderTransform>
+                <Image.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Opacity="0.6" /></Image.Effect>
+              </Image>
+              <Border x:Name="Ring" CornerRadius="10,10,0,0" BorderThickness="2" BorderBrush="{DynamicResource CollectionBrush}" Opacity="0" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Box" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1.04" Duration="0:0:0.12" />
+                  <DoubleAnimation Storyboard.TargetName="Box" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1.04" Duration="0:0:0.12" />
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Box" Storyboard.TargetProperty="RenderTransform.ScaleX" To="1" Duration="0:0:0.12" />
+                  <DoubleAnimation Storyboard.TargetName="Box" Storyboard.TargetProperty="RenderTransform.ScaleY" To="1" Duration="0:0:0.12" />
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Opacity" Value="1" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition /></Grid.ColumnDefinitions>
+  <DockPanel Margin="12,14,0,12">
+    <TextBlock DockPanel.Dock="Top" Text="Collections" Opacity="0.75" Margin="10,4,0,10" />
+    <StackPanel DockPanel.Dock="Bottom">
+      <Button Content="New collection..." Click="NewCollection" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+      <Button Content="Edit this collection..." Click="EditCollection" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+    </StackPanel>
+    <ListBox x:Name="CollectionList" SelectionChanged="CollectionPicked" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             Background="Transparent" BorderThickness="0" AutomationProperties.Name="Collections">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <DockPanel Margin="0,5" ToolTip="{Binding Name}">
+            <Ellipse Width="10" Height="10" Fill="{Binding Color}" Margin="0,0,10,0" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Opacity="0.6" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Name}" FontSize="15" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+  <TabControl x:Name="Tabs" Grid.Column="1" Margin="12" SelectionChanged="TabChanged">
+    <TabItem Header="Games">
+      <Grid>
+      <Image x:Name="Wallpaper" Opacity="0.2" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <DockPanel x:Name="Library" Margin="4,12,4,0">
+        <TextBlock x:Name="Problems" DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="#FFB86B" Margin="6" Visibility="Collapsed" />
+        <DockPanel DockPanel.Dock="Top" Margin="7,0,16,6">
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+          <Button Content="Add a game..." Click="AddGame" Margin="0,0,8,0" ToolTip="Pick its program or a shortcut to it" />
+          <Button Content="Scan a folder..." Click="ScanFolder" Margin="0,0,8,0" ToolTip="Look for games in a folder, and tick the ones you want" />
+          <Button Content="From the Start menu..." Click="ScanStartMenu" ToolTip="Tick the games among what is installed on this PC" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <TextBlock Text="Sort by" Opacity="0.75" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <ComboBox x:Name="SortBox" Width="170" SelectionChanged="SortPicked" AutomationProperties.Name="Sort by" />
+        </StackPanel>
+        </DockPanel>
+        <TextBlock x:Name="NoGames" DockPanel.Dock="Top" Margin="8,24" FontSize="15" Opacity="0.8" TextWrapping="Wrap"
+                   Text="No games here yet. Add one by its program, scan a folder, or pick from the Start menu. The games themselves are never changed." />
+        <ScrollViewer x:Name="LibraryScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <ItemsControl x:Name="GameList" KeyboardNavigation.DirectionalNavigation="Contained" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Width="212" Margin="7" CornerRadius="10" Background="#14FFFFFF">
+                  <Border.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Play" Click="Play" IsEnabled="{Binding CanPlay}" />
+                      <MenuItem Header="About and notes" Click="ShowAbout" />
+                      <MenuItem Header="View in Explorer" Click="ViewInExplorer" />
+                      <MenuItem Header="Box art from LaunchBox..." Click="FindArtwork" />
+                      <MenuItem Header="Change artwork..." Click="ChangeArtwork" />
+                      <MenuItem Header="Bugs" Click="ShowBugs" Visibility="{Binding ShowBugs, Converter={StaticResource Show}}" />
+                      <MenuItem Header="Edit..." Click="EditGame" Visibility="{Binding IsAdded, Converter={StaticResource Show}}" />
+                      <MenuItem Header="Take out of the collection..." Click="TakeOut" Visibility="{Binding IsAdded, Converter={StaticResource Show}}" />
+                    </ContextMenu>
+                  </Border.ContextMenu>
+                  <StackPanel>
+                    <Button Height="286" Style="{StaticResource CoverButton}" Click="ShowAbout" ToolTip="{Binding CoverTip}"
+                            AutomationProperties.Name="About and notes" AutomationProperties.HelpText="{Binding Title}" />
+                    <StackPanel Margin="12,10,12,12">
+                      <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
+                      <TextBlock Text="{Binding System}" Opacity="0.65" FontSize="12" Margin="0,2,0,0" />
+                      <TextBlock Text="{Binding Problem}" Foreground="#FFB86B" FontSize="12" TextWrapping="Wrap" Visibility="{Binding Missing, Converter={StaticResource Show}}" />
+                      <DockPanel Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Content="{Binding BugText}" Click="ShowBugs" Visibility="{Binding ShowBugs, Converter={StaticResource Show}}" />
+                        <Button Content="{Binding PlayText}" IsEnabled="{Binding CanPlay}" Click="Play" HorizontalAlignment="Left"
+                                MinWidth="72" Style="{DynamicResource AccentButtonStyle}" AutomationProperties.HelpText="{Binding Title}" />
+                      </DockPanel>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+      <DockPanel x:Name="AboutPage" Margin="10,12,10,8" Visibility="Collapsed" AllowDrop="True" DragOver="DragPicture" Drop="DropPicture">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+          <Button x:Name="BackButton" Content="Back" Click="CloseAbout" DockPanel.Dock="Left" Margin="0,0,14,0" />
+          <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <StackPanel DockPanel.Dock="Left" Width="400" Margin="0,0,20,0">
+          <Grid Height="270">
+            <Border CornerRadius="10" Background="{Binding Screenshot, Converter={x:Static local:PictureConverter.Backdrop}}" />
+            <Grid Visibility="{Binding HasCover, Converter={StaticResource Show}}">
+              <Border CornerRadius="10" Background="#8C101418" />
+              <Image Margin="14" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Picture, Converter={x:Static local:PictureConverter.Cover}}">
+                <Image.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.7" /></Image.Effect>
+              </Image>
+            </Grid>
+          </Grid>
+          <WrapPanel Margin="0,10,0,0">
+            <Button Content="Box art from LaunchBox..." Click="FindArtwork" Margin="0,0,8,8" />
+            <Button Content="Change artwork..." Click="ChangeArtwork" Margin="0,0,8,8" ToolTip="Or drop a picture on this page" />
+            <Button x:Name="OwnArtwork" Content="Use the original" Click="ResetArtwork" Margin="0,0,8,8" />
+          </WrapPanel>
+          <WrapPanel Margin="0,4,0,0">
+            <Button Content="{Binding PlayText}" IsEnabled="{Binding CanPlay}" Click="Play" MinWidth="96" Margin="0,0,8,8" Style="{DynamicResource AccentButtonStyle}" />
+            <Button Content="View in Explorer" Click="ViewInExplorer" Margin="0,0,8,8" />
+            <Button x:Name="SavesButton" Content="Open saves" Click="OpenSaves" Margin="0,0,8,8" />
+            <Button x:Name="HistoryButton" Content="Save history" Click="SaveHistory" Margin="0,0,8,8" ToolTip="Earlier versions of this game's saves, in the Emulator Save Manager" />
+            <Button Content="{Binding BugText}" Click="ShowBugs" Margin="0,0,8,8" Visibility="{Binding ShowBugs, Converter={StaticResource Show}}" />
+          </WrapPanel>
+          <WrapPanel x:Name="AddedButtons">
+            <Button Content="Edit..." Click="EditGame" Margin="0,0,8,8" />
+            <Button Content="Take out of the collection..." Click="TakeOut" Margin="0,0,8,8" />
+          </WrapPanel>
+          <TextBlock Text="{Binding Problem}" Foreground="#FFB86B" TextWrapping="Wrap" />
+          <TextBlock x:Name="AboutPlace" Opacity="0.75" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+        </StackPanel>
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="3*" /><RowDefinition Height="Auto" /><RowDefinition Height="2*" MinHeight="100" /></Grid.RowDefinitions>
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,12,0">
+              <TextBlock Text="{Binding System}" Opacity="0.65" />
+              <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,6,0,0" />
+              <TextBlock Text="{Binding About}" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />
+            </StackPanel>
+          </ScrollViewer>
+          <DockPanel Grid.Row="1" Margin="0,12,0,4">
+            <TextBlock x:Name="NotesState" DockPanel.Dock="Right" Opacity="0.65" FontSize="12" VerticalAlignment="Bottom" />
+            <TextBlock Text="My notes" />
+          </DockPanel>
+          <TextBox x:Name="Notes" Grid.Row="2" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                   SpellCheck.IsEnabled="True" TextChanged="NotesEdited" LostKeyboardFocus="LeftNotes" AutomationProperties.Name="My notes" />
+        </Grid>
+      </DockPanel>
+      </Grid>
+    </TabItem>
+    <TabItem x:Name="BugTab" Header="Bugs">
+      <Grid Margin="4,12,4,4">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="5*" /><ColumnDefinition Width="6*" /></Grid.ColumnDefinitions>
+        <DockPanel Margin="0,0,14,0">
+          <ComboBox x:Name="Filter" DockPanel.Dock="Top" Margin="0,0,0,8" HorizontalAlignment="Stretch" SelectionChanged="FilterChanged"
+                    AutomationProperties.Name="Show the bugs of" />
+          <TextBlock x:Name="NoBugs" DockPanel.Dock="Top" TextWrapping="Wrap" Opacity="0.75" Margin="4,12"
+                     Text="No bugs here yet. Press F8 while playing to mark one: the game waits while you write what is wrong." />
+          <ListBox x:Name="BugList" SelectionChanged="BugChanged" HorizontalContentAlignment="Stretch"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <DockPanel Margin="0,4">
+                  <Image DockPanel.Dock="Left" Width="104" Height="62" Margin="0,0,12,0" Stretch="Uniform"
+                         Source="{Binding Picture, Converter={x:Static local:PictureConverter.Small}}" />
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" MaxHeight="38" TextTrimming="CharacterEllipsis">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                          <Setter Property="FontWeight" Value="SemiBold" />
+                          <Style.Triggers><DataTrigger Binding="{Binding Described}" Value="False">
+                            <Setter Property="FontStyle" Value="Italic" /><Setter Property="FontWeight" Value="Normal" /><Setter Property="Opacity" Value="0.7" />
+                          </DataTrigger></Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Opacity="0.7" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"><Run Text="{Binding Status, Mode=OneWay}" FontWeight="SemiBold" /> · <Run Text="{Binding Game.Title, Mode=OneWay}" /> · <Run Text="{Binding WhenText, Mode=OneWay}" /></TextBlock>
+                    <TextBlock Text="{Binding Place}" Opacity="0.7" FontSize="12" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+        <Grid x:Name="Detail" Grid.Column="1" Visibility="Hidden">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="3*" /><RowDefinition Height="Auto" /><RowDefinition Height="2*" MinHeight="90" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,8">
+            <ComboBox x:Name="StatusBox" DockPanel.Dock="Right" Width="170" Margin="12,0,0,0" ItemsSource="{x:Static local:Bug.Statuses}"
+                      SelectedItem="{Binding Status, Mode=OneWay}" SelectionChanged="StatusPicked" AutomationProperties.Name="Status" />
+            <TextBlock x:Name="DetailTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+          <Border Grid.Row="1" Background="#22000000" CornerRadius="6"><Image x:Name="DetailPicture" Stretch="Uniform" /></Border>
+          <DockPanel Grid.Row="2" Margin="0,10,0,4">
+            <TextBlock x:Name="SaveState" DockPanel.Dock="Right" Opacity="0.65" FontSize="12" VerticalAlignment="Bottom" />
+            <TextBlock Text="What is wrong" />
+          </DockPanel>
+          <TextBox x:Name="DetailText" Grid.Row="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                   VerticalContentAlignment="Top" SpellCheck.IsEnabled="True" TextChanged="TextEdited" LostKeyboardFocus="LeftText" AutomationProperties.Name="What is wrong" />
+          <StackPanel Grid.Row="4" Margin="0,10,0,0" Visibility="{Binding HasFindings, Converter={StaticResource Show}}">
+            <TextBlock Text="What Claude found" Margin="0,0,0,4" />
+            <TextBox Text="{Binding Findings, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="150"
+                     VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AutomationProperties.Name="What Claude found" />
+          </StackPanel>
+          <Expander Grid.Row="5" Header="What the game noted" Margin="0,8,0,0">
+            <TextBox x:Name="DetailNote" IsReadOnly="True" FontFamily="Consolas" FontSize="12" MaxHeight="220" VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AcceptsReturn="True" />
+          </Expander>
+          <StackPanel Grid.Row="6" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button x:Name="OpenPictureButton" Content="Open picture" Click="OpenPicture" Margin="0,0,8,0" />
+            <Button Content="Show in folder" Click="ShowInFolder" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </TabItem>
+    <TabItem x:Name="InstallTab" Header="Installs">
+      <DockPanel Margin="4,12,4,4">
+        <TextBlock x:Name="Drives" DockPanel.Dock="Top" TextWrapping="Wrap" Opacity="0.8" Margin="6,0,6,8" />
+        <DockPanel x:Name="CopyPanel" DockPanel.Dock="Bottom" Margin="6,10,6,4" Visibility="Collapsed">
+          <Button x:Name="CancelButton" Content="Cancel" DockPanel.Dock="Right" Click="CancelCopy" Margin="12,0,0,0" />
+          <StackPanel><TextBlock x:Name="CopyText" TextTrimming="CharacterEllipsis" /><ProgressBar x:Name="CopyBar" Maximum="1" Height="6" Margin="0,6,0,0" /></StackPanel>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <ItemsControl x:Name="InstallList" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Margin="6,4" Padding="14,10" CornerRadius="8" Background="#14FFFFFF">
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <Button Content="View in Explorer" Click="ViewInstall" IsEnabled="{Binding Found}" Margin="0,0,8,0" />
+                      <Button Content="Move..." Click="MoveInstall" IsEnabled="{Binding CanMove}" Visibility="{Binding Movable, Converter={StaticResource Show}}" AutomationProperties.HelpText="{Binding Name}" />
+                    </StackPanel>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Folder}" Opacity="0.7" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Folder}" />
+                      <TextBlock FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"><Run Text="{Binding Where, Mode=OneWay}" /><Run Text="{Binding SizeText, Mode=OneWay}" /></TextBlock>
+                      <StackPanel Margin="0,6,0,0" Visibility="{Binding HasOld, Converter={StaticResource Show}}">
+                        <TextBlock Text="{Binding OldText}" Foreground="#FFB86B" FontSize="12" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                          <Button Content="Delete the old copy..." Click="DeleteOld" Margin="0,0,8,0" AutomationProperties.HelpText="{Binding Name}" />
+                          <Button Content="Go back to the old copy" Click="UseOld" AutomationProperties.HelpText="{Binding Name}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </TabItem>
+  </TabControl>
+  </Grid>
+</Window>
