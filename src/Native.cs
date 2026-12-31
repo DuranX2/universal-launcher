@@ -119,7 +119,9 @@ static class Native
         {
             process = OpenProcess(0x0800 | 0x0200 /* suspend, set information */, false, id);
             if (process == 0) throw new Win32Exception();
-            int status = NtCreateProcessStateChange(out state, 0x02000000 /* all that is allowed */, 0, process, 0);
+            int status;
+            try { status = NtCreateProcessStateChange(out state, 0x02000000 /* all that is allowed */, 0, process, 0); }
+            catch (EntryPointNotFoundException) { Dispose(); throw new Win32Exception("Windows 10 cannot pause a program this way"); }
             if (status >= 0) status = NtChangeProcessState(state, process, 0, 0, 0, 0);
             if (status < 0) { Dispose(); throw new Win32Exception($"could not pause the game (0x{status:X8})"); }
         }

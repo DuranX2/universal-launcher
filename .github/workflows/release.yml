@@ -27,5 +27,7 @@ jobs:
         run: |
           $file = "notes/$env:GITHUB_REF_NAME.md"
           $notes = (Test-Path $file) ? @("--notes-file", $file) : @("--generate-notes")
+          # a draft made for this tag before is replaced, a published release never
+          if ((gh release view $env:GITHUB_REF_NAME --json isDraft --jq .isDraft 2>$null) -eq "true") { gh release delete $env:GITHUB_REF_NAME --yes }
           gh release create $env:GITHUB_REF_NAME UniversalLauncher.exe --draft --verify-tag --title "Universal Launcher $($env:GITHUB_REF_NAME.TrimStart('v'))" @notes
           exit $LASTEXITCODE
