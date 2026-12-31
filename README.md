@@ -1,7 +1,7 @@
 # Universal Launcher
 
-A small game library for Windows. Games are kept in **collections**, each with its own games, colour and picture. It grew out of a launcher
-for PC ports of console games, and keeps what that one could do: bug notes with F8, save history, and moving games between drives.
+A small game library for Windows. Games are kept in **collections**, each with its own games, colour and picture. It can also
+collect bug notes that games mark with F8, keep a save history, and move games between drives.
 
 Start **Universal Launcher.exe**. It needs the .NET 10 Desktop Runtime. Everything it keeps is in the folder `data` beside it.
 
@@ -40,7 +40,7 @@ together, in the order they first came out. Recently played counts from the firs
 
 For collections with **Bug list** on, and games that mark bugs themselves when F8 is pressed (see "The game's part" below).
 
-Press **F8** while playing. The game marks the bug as before (a picture and a note in its `logs\bugs`), then the launcher pauses the
+Press **F8** while playing. The game marks the bug (a picture and a note in its `logs\bugs`), then the launcher pauses the
 game and asks what is wrong. Type it and press Enter to go on playing. Shift+Enter makes a new line. Esc leaves it for later, and
 keeps anything already typed.
 
@@ -49,20 +49,19 @@ keeps anything already typed.
 - The **Bugs** tab shows all marks, newest first. The text can be changed there and is saved by itself.
 - The text is stored in the mark's own `.txt`, under "What went wrong". There is no other database. Deleting the `.txt` and `.png`
   deletes the bug.
-- Each bug has a **status**: New, Looking into it, Ready to retest, Fixed or Won't fix. Claude changes it while working on the bug, and you
-  can change it at any time, such as to Fixed after a retest.
-- **What Claude found** shows the findings. They are read-only there and never mixed with your text.
+- Each bug has a **status**: New, Looking into it, Ready to retest, Fixed or Won't fix. It can be changed at any time, here or by whoever works on the bug, such as to Fixed after a retest.
+- **Findings** shows what was found about the bug. They are read-only there and never mixed with your text.
 
 ### Status and findings files
 
 Both are optional UTF-8 files beside the mark, with the same name. For `bug-20261229-173956.txt`:
 
-- `bug-20261229-173956.status` holds one line, exactly one of the five statuses. Without the file the bug is New. The launcher and Claude
-  both write it, and the last change counts.
-- `bug-20261229-173956.findings.md` holds the findings, shown as plain text. Only Claude writes it.
+- `bug-20261229-173956.status` holds one line, exactly one of the five statuses. Without the file the bug is New. The launcher writes it,
+  others may too, and the last change counts.
+- `bug-20261229-173956.findings.md` holds the findings, shown as plain text. The launcher never writes it.
 
 The launcher shows a change within a moment, also while it is open. Write straight into the file: replacing it by a
-rename can be refused while the launcher reads it. Claude does not write in the mark's `.txt`.
+rename can be refused while the launcher reads it. Leave the mark's `.txt` alone.
 
 ### The game's part
 
@@ -96,7 +95,7 @@ A folder with a `port.json`, inside the folder set for the collection, is a game
 ```json
 {
   "title": "My Game",
-  "system": "Xbox",
+  "system": "Windows",
   "start": "game.exe",
   "note": "Shown on the page, and when the mouse is on the cover. Can be left out.",
   "picture": "screenshot.jpg",
@@ -110,14 +109,14 @@ the box art when there is none.
 `start` is the file Play opens. Paths count from the folder of the `port.json`. For two games in one folder, write a list: `[ {...}, {...} ]`.
 Only needed when the game is unusual:
 
-- `series` and `year`: for the order of the library, such as `"Killzone"` and `2004`, the year the game first came out. Without a
+- `series` and `year`: for the order of the library, such as `"My Series"` and `2004`, the year the game first came out. Without a
   series, the title is used
 - `args`: arguments for `start`
 - `folder`: where the game's programs are, if not beside `start`
 - `bugs`: where F8 saves, if not `logs\bugs` in that folder
 - `about`: text for the About page
 - `saves`: the folder or file with the saves, for the Open saves button
-- `saveFiles`: which files are saves, for the Emulator Save Manager, such as `["E/UDATA/*", "E/TDATA/*"]`. `*` also matches folders below.
+- `saveFiles`: which files are saves, for the Emulator Save Manager, such as `["saves/*", "profile.dat"]`. `*` also matches folders below.
   List only saves: the same folders often hold gigabytes of caches
 - `saveRoot`: the folder `saveFiles` count from, if it is not `saves`
 - `hardDisk`: what to expect from the game on a hard disk, shown before a move to one
@@ -125,14 +124,28 @@ Only needed when the game is unusual:
 - `parts`: only these folders inside `install` belong to the game, such as `["port", "game"]`
 - `pause`: `false` if the game does not take being paused
 
-## Coming from the Port Launcher
+## Updates
 
-On the first start beside a folder `Port Launcher`, its games become the collection PC Ports, with notes, artwork, moved games, bugs and saves.
-`"Universal Launcher.exe" --import "<folder of the Port Launcher>"` does the same from elsewhere. The Port Launcher is only read and still works,
-but do not keep both open: each F8 would be asked about twice.
+The launcher looks for a new release of this repository when it starts, and the button at the bottom left then says **Update to ...**. Nothing is downloaded
+before you press **Update and restart**. The same button looks for updates at any time, and the check at the start can be switched off there.
+
+- The download has to match the size and SHA-256 checksum GitHub lists for the release, and its version number.
+- Only the program is replaced. Collections, notes, artwork and all else in `data` stay, and so do bug marks and saves, which are with the games.
+- If the new version does not show its window, the one before it is put back, with the settings from before the update (`settings.json.before-update`).
+- The check asks `api.github.com` for the newest release. Nothing about you or your games is sent.
+
+### Making a release
+
+Set `<Version>` in `src/UniversalLauncher.csproj`, push that, then push a tag of the same number, such as `v1.0.0`. The workflow in
+`.github/workflows/release.yml` builds the program and makes a **draft** release with `UniversalLauncher.exe` in it. Write what is new, and publish it:
+launchers see it from then on. The file name must stay as it is.
 
 ## Building
 
 `build.cmd`, with the .NET SDK 10 or newer, puts the program in `app`. It is a WPF program in `src`. `--data <folder>` starts it with other data,
 which is meant for tests. Every action is a normal button or list that can take the focus, so controller support can be added by turning controller
 input into moving the focus and pressing.
+
+## License
+
+[MIT](LICENSE)

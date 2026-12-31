@@ -46,9 +46,9 @@ public class Settings
     public string? Open { get; set; }               // the collection that was shown last
     public Dictionary<string, Extra> Games { get; set; } = [];   // by Game.Key
     public List<Move> Moves { get; set; } = [];
+    public bool NoUpdateCheck { get; set; }         // do not look for a new version at the start
     public string? LaunchBox { get; set; }          // its folder, if it is not found by itself
     public string? SaveManager { get; set; }        // the Emulator Save Manager to open, if not the installed one
-    public string? Sort { get; set; }               // only read, from the Port Launcher: each collection has its own now
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
     static string FileName => Path.Combine(App.Data, "settings.json");
@@ -70,27 +70,6 @@ public class Settings
     }
 
     static Settings Read(string file) => JsonSerializer.Deserialize<Settings>(File.ReadAllText(file)) ?? throw new JsonException("it is empty");
-
-    // Takes over a Port Launcher, the program this one grew out of: its games as a collection, notes, artwork and moves.
-    // Its folder is only read.
-    public static void Import(string launcher)
-    {
-        launcher = Path.GetFullPath(launcher).TrimEnd('\\');
-        string root = Path.GetDirectoryName(launcher)!, file = Path.Combine(launcher, "data", "settings.json"), art = Path.Combine(launcher, "data", "artwork");
-        Settings now = File.Exists(FileName) ? Read(FileName) : new();
-        if (now.Collections.Any(c => string.Equals(c.Folder?.TrimEnd('\\'), root, StringComparison.OrdinalIgnoreCase))) throw new IOException($"The games in {root} are already a collection.");
-        Settings old = File.Exists(file) ? Read(file) : new();
-        now.Collections.Insert(0, new() { Name = now.FreeName("PC Ports"), Color = Collection.Colors[1], Folder = root, Bugs = true, Saves = true, Sort = old.Sort });
-        foreach (var (title, extra) in old.Games) now.Games.TryAdd(title, extra);
-        now.Moves.AddRange(old.Moves.Where(m => !now.Moves.Any(n => string.Equals(n.From, m.From, StringComparison.OrdinalIgnoreCase))));
-        now.SaveManager ??= old.SaveManager;
-        if (Directory.Exists(art))
-        {
-            Directory.CreateDirectory(Path.Combine(App.Data, "artwork"));
-            foreach (string f in Directory.GetFiles(art)) File.Copy(f, Path.Combine(App.Data, "artwork", Path.GetFileName(f)), true);
-        }
-        now.Save();
-    }
 
     public string FreeName(string name)
     {

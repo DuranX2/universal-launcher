@@ -7,8 +7,8 @@ namespace UniversalLauncher;
 
 // One F8 mark: the .txt a port wrote in its logs\bugs, and the .png beside it. The description lives in that .txt, under the
 // "What went wrong" line the ports leave for it, so there is no second copy to keep in step.
-// Where the bug stands and what Claude found are two small files beside it (see README.md). Claude writes them while the launcher
-// is open, so each is read again when it changes, and the player's text is never in a file that Claude writes.
+// Where the bug stands and what was found about it are two small files beside it (see README.md). Another program can write them while the
+// launcher is open, so each is read again when it changes, and the player's text is never in a file that others write.
 public partial class Bug : Observable
 {
     const string Heading = "What went wrong:";

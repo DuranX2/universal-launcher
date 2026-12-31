@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         Poll();
         save.Tick += (_, _) => SaveText();
         saveNotes.Tick += (_, _) => SaveNotes();
+        LookForUpdate();
     }
 
     // at the start, and again when a game has moved or was added, or a collection changed
@@ -61,7 +62,6 @@ public partial class MainWindow : Window
         }
         Game.FindShared(all);
         SaveList.Write(all, problems);
-        if (OldLauncherRuns()) problems.Add("The Port Launcher is open too. Close it, or each F8 is asked about twice.");
         ShowProblems(problems);
 
         bugs.Clear();
@@ -97,8 +97,6 @@ public partial class MainWindow : Window
         Problems.Text = string.Join("\n", problems);
         Problems.Visibility = problems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
-
-    static bool OldLauncherRuns() => System.Diagnostics.Process.GetProcessesByName("Port Launcher").Length > 0;
 
     static IEnumerable<Bug> BugsOf(Game game) => Directory.Exists(game.BugFolder)
         ? Directory.GetFiles(game.BugFolder, "*.txt").Select(f => Bug.Load(game, f)).OfType<Bug>() : [];

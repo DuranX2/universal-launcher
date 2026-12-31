@@ -16,7 +16,7 @@
       <TextBlock x:Name="BackgroundText" VerticalAlignment="Center" Opacity="0.7" TextTrimming="CharacterEllipsis" MaxWidth="320" />
     </StackPanel>
     <CheckBox x:Name="BugsBox" Content="Bug list" Margin="0,16,0,0" />
-    <TextBlock Text="For games with an F8 bug marker built in, such as the PC ports." Opacity="0.65" FontSize="12" Margin="28,0,0,0" TextWrapping="Wrap" />
+    <TextBlock Text="For games with an F8 bug marker built in." Opacity="0.65" FontSize="12" Margin="28,0,0,0" TextWrapping="Wrap" />
     <CheckBox x:Name="SavesBox" Content="Save history" Margin="0,10,0,0" />
     <TextBlock Text="Lists the games' saves for the Emulator Save Manager. An added game needs its saves folder filled in for this." Opacity="0.65" FontSize="12" Margin="28,0,0,0" TextWrapping="Wrap" />
     <TextBlock Text="Folder with port.json games (can stay empty)" Margin="0,16,0,4" />

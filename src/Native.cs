@@ -52,7 +52,7 @@ static class Native
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern bool CreateHardLinkW(string name, string existing, nint security);
 
-    // Files with large empty parts that take no room on the disk, such as the pretend Xbox hard disks of some ports.
+    // Files with large empty parts that take no room on the disk, such as disk images.
     public static void MakeSparse(SafeFileHandle file) => DeviceIoControl(file, 0x900C4, null, 0, null, 0, out _, 0);   // drives without them just take the room
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern uint GetCompressedFileSizeW(string name, out uint high);

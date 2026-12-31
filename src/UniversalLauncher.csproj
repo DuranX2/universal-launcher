@@ -6,6 +6,8 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyName>Universal Launcher</AssemblyName>
     <RootNamespace>UniversalLauncher</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
