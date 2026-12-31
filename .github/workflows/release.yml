@@ -24,4 +24,8 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME UniversalLauncher.exe --draft --verify-tag --title "Universal Launcher $env:GITHUB_REF_NAME" --generate-notes
+        run: |
+          $file = "notes/$env:GITHUB_REF_NAME.md"
+          $notes = (Test-Path $file) ? @("--notes-file", $file) : @("--generate-notes")
+          gh release create $env:GITHUB_REF_NAME UniversalLauncher.exe --draft --verify-tag --title "Universal Launcher $($env:GITHUB_REF_NAME.TrimStart('v'))" @notes
+          exit $LASTEXITCODE

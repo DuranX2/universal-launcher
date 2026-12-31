@@ -137,7 +137,8 @@ before you press **Update and restart**. The same button looks for updates at an
 ### Making a release
 
 Set `<Version>` in `src/UniversalLauncher.csproj`, push that, then push a tag of the same number, such as `v1.0.0`. The workflow in
-`.github/workflows/release.yml` builds the program and makes a **draft** release with `UniversalLauncher.exe` in it. Write what is new, and publish it:
+`.github/workflows/release.yml` builds the program and makes a **draft** release with `UniversalLauncher.exe` in it. Its text comes from `notes/v1.0.0.md`
+if there is such a file for the tag. Look it over, and publish it:
 launchers see it from then on. The file name must stay as it is.
 
 ## Building
