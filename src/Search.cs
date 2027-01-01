@@ -11,13 +11,22 @@ public class Search
     public bool Empty => words.Length == 0;
 
     // Every word has to fit somewhere.
-    public bool Fits(Game g) => Fits(g.Title, g.Series, g.System, g.Year);
+    public bool Fits(Game g) => Fits(g.Title, g.Series, g.System, g.Year, g.Kinds);
 
-    public bool Fits(string title, string series, string system, int year)
+    // kinds: genres and makers
+    public bool Fits(string title, string series, string system, int year, string kinds = "")
     {
         if (Empty) return true;
-        string[] name = Tokens(title), group = series == title ? [] : Tokens(series), kind = Tokens(system);
-        return words.All(w => In(w, name) || In(w, group) || kind.Contains(w) || w == year.ToString());
+        string[] name = Tokens(title), group = series == title ? [] : Tokens(series), kind = Tokens(system), more = Tokens(kinds);
+        return words.All(w => In(w, name) || In(w, group) || kind.Contains(w) || w == year.ToString() || IsKind(w, more));
+    }
+
+    // the start of a word is enough: "sport", "lucas"
+    static bool IsKind(string word, string[] kinds)
+    {
+        if (word.Length < 3) return kinds.Contains(word);
+        word = word switch { "rpg" or "rpgs" => "role", "fps" => "shooter", _ when word.Length > 4 && word.EndsWith('s') && !word.EndsWith("ss") => word[..^1], _ => word };
+        return kinds.Any(k => k.StartsWith(word));
     }
 
     static bool In(string word, string[] name)

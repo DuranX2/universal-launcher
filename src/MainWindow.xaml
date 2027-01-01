@@ -75,7 +75,8 @@
           <Button Content="Add a game..." Click="AddGame" Margin="0,0,8,0" ToolTip="Pick its program or a shortcut to it" />
           <Button Content="Scan a folder..." Click="ScanFolder" Margin="0,0,8,0" ToolTip="Look for games in a folder, and tick the ones you want" />
           <Button Content="From the Start menu..." Click="ScanStartMenu" ToolTip="Tick the games among what is installed on this PC" Margin="0,0,8,0" />
-          <Button x:Name="StackButton" Content="Stack expansions..." Click="SuggestStacks" ToolTip="Put expansions on the card of their main game" />
+          <Button x:Name="StackButton" Content="Stack expansions..." Click="SuggestStacks" ToolTip="Put expansions on the card of their main game" Margin="0,0,8,0" />
+          <Button Content="Surprise me" Click="Surprise" ToolTip="Opens the page of a random game, of those that are shown" />
         </StackPanel>
         <DockPanel DockPanel.Dock="Top" Margin="7,2,16,8">
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="16,0,0,0">
@@ -84,7 +85,7 @@
         </StackPanel>
         <Grid>
           <TextBox x:Name="FindBox" TextChanged="Find" PreviewKeyDown="FindKey" Padding="10,6,36,6" AutomationProperties.Name="Search the games" />
-          <TextBlock x:Name="FindHint" Text="Search by title, series, system or year" Opacity="0.55" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0,0,0" />
+          <TextBlock x:Name="FindHint" Text="Search by title, genre, maker, system or year" Opacity="0.55" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0,0,0" />
           <Button x:Name="ClearFind" Content="&#x2715;" Click="StopFinding" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" Padding="7,2" FontSize="12"
                   Background="Transparent" BorderThickness="0" Visibility="Collapsed" ToolTip="Show all games again" AutomationProperties.Name="Clear the search" />
         </Grid>
@@ -147,6 +148,7 @@
       <DockPanel x:Name="AboutPage" Margin="10,12,10,8" Visibility="Collapsed" AllowDrop="True" DragOver="DragPicture" Drop="DropPicture">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
           <Button x:Name="BackButton" Content="Back" Click="CloseAbout" DockPanel.Dock="Left" Margin="0,0,14,0" />
+          <Button x:Name="AgainButton" Content="Another one" Click="Surprise" DockPanel.Dock="Right" Margin="14,0,0,0" ToolTip="Another random game" />
           <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
         <ListBox x:Name="StackList" DockPanel.Dock="Top" Margin="0,0,0,12" SelectionChanged="StackPicked" Background="Transparent" BorderThickness="0"
@@ -170,7 +172,7 @@
             <Button x:Name="OwnArtwork" Content="Use the original" Click="ResetArtwork" Margin="0,0,8,8" />
           </WrapPanel>
           <WrapPanel Margin="0,4,0,0">
-            <Button Content="{Binding PlayText}" IsEnabled="{Binding CanPlay}" Click="Play" MinWidth="96" Margin="0,0,8,8" Style="{DynamicResource AccentButtonStyle}" />
+            <Button x:Name="PagePlay" Content="{Binding PlayText}" IsEnabled="{Binding CanPlay}" Click="Play" MinWidth="96" Margin="0,0,8,8" Style="{DynamicResource AccentButtonStyle}" />
             <Button Content="View in Explorer" Click="ViewInExplorer" Margin="0,0,8,8" />
             <Button x:Name="SavesButton" Content="Open saves" Click="OpenSaves" Margin="0,0,8,8" />
             <Button x:Name="HistoryButton" Content="Save history" Click="SaveHistory" Margin="0,0,8,8" ToolTip="Earlier versions of this game's saves, in the Emulator Save Manager" />
@@ -200,6 +202,7 @@
                 <Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style>
               </StackPanel.Resources>
               <TextBlock Text="{Binding System}" Opacity="0.65" />
+              <TextBlock Text="{Binding PlayedText}" Opacity="0.65" TextWrapping="Wrap" Margin="0,4,0,0" />
               <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,6,0,0" />
               <TextBlock Text="{Binding About}" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />
               <StackPanel x:Name="FactsPanel">

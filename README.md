@@ -30,8 +30,10 @@ DOS programs without DOSBox are not started yet. Add a shortcut or a `.bat` that
 ## Finding a game
 
 Type in the search box, or just start typing in the library. **Ctrl+F** goes to the box from anywhere, **Esc** empties it, and Enter goes to the games found.
-It looks at title, series, system and year, and forgives how a title is written: `fear` finds F.E.A.R., `hexen 2` finds Hexen II, and `nolf` finds
+It looks at title, series, system and year, and with LaunchBox on this PC also at genre, developer and publisher: `shooter`, `rpg` or `lucasarts`. It forgives how a title is written: `fear` finds F.E.A.R., `hexen 2` finds Hexen II, and `nolf` finds
 No One Lives Forever. It searches the open collection, and says so if only another one has the game.
+
+**Surprise me** opens the page of a random game, of those that are shown: search for `racing` first, and it picks a racing game.
 
 ## Expansions
 
@@ -52,7 +54,8 @@ all its covers, and **Change artwork...** takes any picture. A picture can also 
 LaunchBox is only read. If it is in an unusual place, the launcher asks where.
 
 A click on a cover opens the game's page, with your own notes. **Sort by** is remembered for each collection. By name, the games of one series stand
-together, in the order they first came out. Recently played counts from the first time a game ran while the launcher was open.
+together, in the order they first came out. Recently played and **Most played** count
+while the launcher is open, and a game's page shows how long it was played. Closed while a game runs, the launcher only hides, and ends with the game.
 
 ## About the game
 

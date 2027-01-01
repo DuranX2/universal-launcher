@@ -40,6 +40,12 @@ public class Game : Observable
     public string Series { get; private init; } = "";    // games of one series stand together, oldest first
     public int Year { get; private init; }               // when the game first came out, 0 if not known
     public DateTime? Played { get; set; }
+    public string Kinds { get; set; } = "";              // genres and makers from LaunchBox, for the search
+    double seconds;
+    public double Seconds { get => seconds; set { seconds = value; Changed(nameof(PlayedText)); } }
+    public double CardSeconds => Whole.Sum(g => g.Seconds);
+    public string PlayedText => Played is not DateTime when ? "" : (Seconds < 60 ? "Played for less than a minute" : Seconds < 3600 ? $"Played for {(int)Seconds / 60} min"
+        : $"Played for {(int)Seconds / 3600} h {(int)Seconds / 60 % 60} min") + (Running ? "" : $", last on {when:D}");
     public string? Screenshot { get; private init; }
     public string? OwnPicture { get; private init; }     // the port's: its box art, or the screenshot if it has none
     string? picture;
@@ -58,7 +64,7 @@ public class Game : Observable
     public bool Running
     {
         get => running;
-        set { if (running == value) return; running = value; Changed(); Changed(nameof(PlayText)); Changed(nameof(CanPlay)); StackChanged(); Main?.StackChanged(); }
+        set { if (running == value) return; running = value; Changed(); Changed(nameof(PlayText)); Changed(nameof(PlayedText)); Changed(nameof(CanPlay)); StackChanged(); Main?.StackChanged(); }
     }
     public string PlayText => Running ? "Running" : "Play";
     public bool CanPlay => Found && !Running;
@@ -139,7 +145,7 @@ public class Game : Observable
             BugFolder = i.Bugs == null ? Path.Combine(folder, "logs", "bugs") : Full(i.Bugs),
             Screenshot = screenshot, OwnPicture = own, Picture = File.Exists(chosen) ? chosen : own, About = i.About ?? "", Saves = i.Saves == null ? null : Full(i.Saves),
             SaveRoot = (i.SaveRoot ?? i.Saves) is string saveRoot ? Full(saveRoot) : null, SaveFiles = i.SaveFiles ?? [],
-            Series = i.Series ?? i.Title, Year = i.Year ?? 0, Played = extra?.Played,
+            Series = i.Series ?? i.Title, Year = i.Year ?? 0, Played = extra?.Played, Seconds = extra?.Seconds ?? 0,
             HardDisk = i.HardDisk ?? "", Parts = i.Parts, InstallFolder = i.Install != null ? Full(i.Install) : Settings.Within(start, here) ? here : folder, Pause = i.Pause ?? true,
         };
     }
@@ -161,6 +167,7 @@ public class Game : Observable
     {
         ["Name"] = games => games,
         ["Recently played"] = games => games.OrderByDescending(g => g.CardPlayed),
+        ["Most played"] = games => games.OrderByDescending(g => (int)g.CardSeconds / 60),
         ["Oldest first"] = games => games.OrderBy(g => g.Year == 0 ? int.MaxValue : g.Year),
         ["Newest first"] = games => games.OrderByDescending(g => g.Year),
         ["System"] = games => games.OrderBy(g => g.System, Names),

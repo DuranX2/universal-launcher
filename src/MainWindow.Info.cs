@@ -12,6 +12,38 @@ public partial class MainWindow
     CancellationTokenSource? factsStop;
     Facts.Page? facts;
 
+    // genres and makers, so that the search finds them too
+    async void LearnKinds()
+    {
+        if (LaunchBox.Folder(settings) is not string folder || !Facts.Exists(folder)) return;
+        var games = all;
+        var asked = games.DistinctBy(g => g.Key).Select(g => (g.Key, g.Title, g.System, g.Year, settings.Games.GetValueOrDefault(g.Key)?.LaunchBoxId)).ToArray();
+        try
+        {
+            var kinds = await Task.Run(() => Facts.Kinds(folder, asked));
+            if (games != all) return;
+            foreach (Game g in games) g.Kinds = kinds.GetValueOrDefault(g.Key) ?? "";
+            if (FindBox.Text != "") ShowFound();
+        }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException or DllNotFoundException) { }      // the page of a game says what is wrong
+    }
+
+    readonly HashSet<Game> surprised = [];
+
+    // a game of those that are shown, and no game twice before all had their turn
+    void Surprise(object sender, RoutedEventArgs e)
+    {
+        Game[] from = [.. games.Where(g => g.Listed && g.Found)];
+        if (from.Length == 0) { Say("There is no game here to choose from."); return; }
+        Game[] left = [.. from.Except(surprised)];
+        if (left.Length == 0) { surprised.ExceptWith(from); left = [.. from.Where(g => g != about)]; if (left.Length == 0) left = from; }
+        Game game = left[Random.Shared.Next(left.Length)];
+        surprised.Add(game);
+        ShowPage(game);
+        AgainButton.Visibility = from.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
+        PagePlay.Focus();
+    }
+
     // one of the small pictures on the page
     public record Shot(string File, bool Own)
     {
@@ -157,6 +189,7 @@ public partial class MainWindow
         settings.For(game).LaunchBoxId = window.Id;
         if (!TrySave(out string? why)) Say("The choice was not saved: " + why);
         ShowFacts();
+        LearnKinds();
     }
 
     void ShowScaling()

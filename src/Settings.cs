@@ -34,6 +34,7 @@ public class Settings
         public string? Picture { get; set; }
         public string Notes { get; set; } = "";
         public DateTime? Played { get; set; }
+        public long Seconds { get; set; }       // how long it ran while the launcher was open
         public string? Under { get; set; }      // the Key of its main game, for an expansion
         public string? Text { get; set; }       // the player's own description, in place of LaunchBox's
         public List<string>? Shots { get; set; }   // the player's own screenshots, in data\screenshots\own

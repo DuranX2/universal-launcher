@@ -23,6 +23,7 @@ public partial class MainWindow
     {
         SaveNotes();
         about = game;
+        AgainButton.Visibility = Visibility.Collapsed;
         AboutPage.DataContext = about;
         filling = true;
         Notes.Text = settings.Games.TryGetValue(about.Key, out var extra) ? extra.Notes : "";

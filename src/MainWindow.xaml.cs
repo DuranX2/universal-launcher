@@ -25,6 +25,7 @@ public partial class MainWindow : Window
     readonly HashSet<Game> noted = [];   // running, and written down as played
     Bug? selected;
     bool filling, dirty, polling, closeLater;
+    readonly Stopwatch sincePoll = Stopwatch.StartNew(), sinceSaved = Stopwatch.StartNew();
 
     public MainWindow()
     {
@@ -54,6 +55,7 @@ public partial class MainWindow : Window
         var problems = new List<string>();
         settings = Settings.Load(problems);
         all = [];
+        noted.Clear();
         foreach (Collection c in settings.Collections)
         {
             var its = Game.Load(c, settings, problems);
@@ -63,6 +65,7 @@ public partial class MainWindow : Window
         Game.FindShared(all);
         Stacks.Link(all, settings);
         SaveList.Write(all, problems);
+        LearnKinds();
         ShowProblems(problems);
 
         bugs.Clear();
@@ -129,18 +132,22 @@ public partial class MainWindow : Window
         try
         {
             var running = await Task.Run(Native.Running);
-            bool started = false;
+            bool started = false, ended = false;
+            double passed = sincePoll.Elapsed.TotalSeconds;
+            sincePoll.Restart();
+            if (passed > 15) passed = 0;      // the PC was asleep
             foreach (Game g in all)
             {
                 g.Running = running.Any(p => g.Owns(p.path));
-                if (!g.Running) { noted.Remove(g); continue; }
-                if (!noted.Add(g)) continue;
+                if (!g.Running) { ended |= noted.Remove(g); continue; }
+                if (!noted.Add(g)) { settings.For(g).Seconds = (long)(g.Seconds += passed); continue; }
                 settings.For(g).Played = g.Played = DateTime.Now;
                 started = true;
             }
             backdrop.For([.. all.Where(g => g.Running && Scaling.IsOn(g))]);
-            if (started) { TrySave(out _); Arrange(); }
-            if (closeLater && !all.Any(g => g.Running && g.Collection.Bugs) && !watcher.Busy && copying == null) Quit();
+            if (started || ended || noted.Count > 0 && sinceSaved.Elapsed.TotalMinutes >= 1) { TrySave(out _); sinceSaved.Restart(); }
+            if (started || ended) Arrange();
+            if (closeLater && !all.Any(g => g.Running) && !watcher.Busy && copying == null) Quit();
         }
         finally { polling = false; }
     }
@@ -249,7 +256,7 @@ public partial class MainWindow : Window
         Activate();
     }
 
-    // closed while a game runs: out of sight, but F8 still asks what is wrong. It ends with the game.
+    // closed while a game runs: out of sight, but F8 still asks what is wrong, and the time played counts. It ends with the game.
     protected override void OnClosing(CancelEventArgs e)
     {
         SaveText();
@@ -260,7 +267,7 @@ public partial class MainWindow : Window
             if (Ask($"{copying.Name} is still being copied. Stop the copy? The game stays where it was.")) stopCopy?.Cancel();
             return;
         }
-        if (all.Any(g => g.Running && g.Collection.Bugs) || watcher.Busy) { e.Cancel = true; closeLater = true; Hide(); }
+        if (all.Any(g => g.Running) || watcher.Busy) { e.Cancel = true; closeLater = true; Hide(); }
         base.OnClosing(e);
     }
 

@@ -76,6 +76,18 @@ public static partial class Facts
             .ThenBy(e => Search.Plain(e.Title) is var p && p == all ? 0 : p.StartsWith(all) ? 1 : 2).ThenBy(e => e.Title, Game.Names).ThenBy(e => e.Year).Take(100)];
     }
 
+    // genres and makers of many games, for the search; chosen: the entry picked by hand, 0 for none
+    public static Dictionary<string, string> Kinds(string folder, IEnumerable<(string key, string title, string system, int year, int? chosen)> games)
+    {
+        var kinds = new Dictionary<string, string>();
+        Names(folder);
+        using var db = new Db(FileOf(folder));
+        foreach (var (key, title, system, year, chosen) in games)
+            if ((chosen ?? Best(folder, title, system, year)?.Id) is int id and not 0)
+                db.Read("select Genres, Developer, Publisher from Games where DatabaseID = " + id, r => kinds[key] = $"{r.Text(0)} {r.Text(1)} {r.Text(2)}");
+        return kinds;
+    }
+
     public static Page? Read(string folder, int id)
     {
         Names(folder);
