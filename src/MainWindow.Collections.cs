@@ -117,6 +117,7 @@ public partial class MainWindow
         foreach (var other in settings.Games.Values) if (i.Id != null && other.Under == i.Id) other.Under = null;
         if (i.Id == null || !settings.Games.Remove(i.Id, out var extra)) return;
         DropPicture(extra.Picture);
+        foreach (string shot in extra.Shots ?? []) DropPicture(shot);
     }
 
     static void DropPicture(string? kept)

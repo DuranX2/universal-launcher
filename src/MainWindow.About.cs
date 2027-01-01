@@ -13,6 +13,7 @@ public partial class MainWindow
     readonly DispatcherTimer saveNotes = new() { Interval = TimeSpan.FromMilliseconds(700) };
     Game? about;
     bool notesDirty;
+    const string Pictures = "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp;*.tif;*.tiff|All files|*.*";
 
     static Game GameOf(object sender) => (Game)((FrameworkElement)sender).DataContext;
 
@@ -34,6 +35,7 @@ public partial class MainWindow
         AddedButtons.Visibility = about.IsAdded ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = Visibility.Collapsed;
         AboutPage.Visibility = Visibility.Visible;
+        AboutScroll.ScrollToHome();
         ShowStack();
         ShowScaling();
         ShowFacts();
@@ -80,7 +82,7 @@ public partial class MainWindow
     void ChangeArtwork(object sender, RoutedEventArgs e)
     {
         var game = GameOf(sender);
-        var pick = new OpenFileDialog { Title = "Artwork for " + game.Title, Filter = "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp;*.tif;*.tiff|All files|*.*" };
+        var pick = new OpenFileDialog { Title = "Artwork for " + game.Title, Filter = Pictures };
         if (pick.ShowDialog(this) == true) SetArtwork(game, pick.FileName);
     }
 

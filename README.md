@@ -48,7 +48,7 @@ An expansion without artwork shows that of its main game. Searching for an expan
 ## Box art, notes and order
 
 A cover comes from **LaunchBox** if it is on this PC and has one for exactly the same title, Windows covers first. **Box art from LaunchBox...** searches
-all its covers, and **Change artwork...** takes any picture. A picture can also be dropped on a game's page. Without a cover the program's icon is shown.
+all its covers, and **Change artwork...** takes any picture. A picture can also be dropped on the left side of a game's page. Without a cover the program's icon is shown.
 LaunchBox is only read. If it is in an unusual place, the launcher asks where.
 
 A click on a cover opens the game's page, with your own notes. **Sort by** is remembered for each collection. By name, the games of one series stand
@@ -62,6 +62,9 @@ It goes by the title, and the year if there is one.
 - **Wrong game?** chooses another entry, or none. **Find it in LaunchBox...** is there when nothing was found.
 - **Show screenshots from LaunchBox** turns screenshots on for all games. They are downloaded from `images.launchbox-app.com` when a game's page is opened,
   and kept in `data\screenshots`. Nothing is downloaded before you press it. A click on one shows it large.
+
+- **Add screenshots...** adds your own, for any game. They can also be dropped on the right side of the page. They stand first. To remove one, click it and press the button in the large view.
+- **Write a description...** or **Edit description...** keeps your own text instead of LaunchBox's, and can go back to it. Neither needs LaunchBox.
 
 ## Keep my desktop resolution
 

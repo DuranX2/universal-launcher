@@ -1,0 +1,13 @@
+<Window x:Class="UniversalLauncher.DescribeWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ThemeMode="Dark"
+        Width="700" Height="520" MinWidth="420" MinHeight="280">
+  <DockPanel Margin="20">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
+      <Button x:Name="BackButton" Click="GoBack" />
+      <Button DockPanel.Dock="Right" Content="Save" Click="Save" Style="{DynamicResource AccentButtonStyle}" MinWidth="110" />
+      <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+    </DockPanel>
+    <TextBox x:Name="Words" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+             SpellCheck.IsEnabled="True" AutomationProperties.Name="Description" />
+  </DockPanel>
+</Window>

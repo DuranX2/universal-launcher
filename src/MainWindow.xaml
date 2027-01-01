@@ -166,7 +166,7 @@
           </Grid>
           <WrapPanel Margin="0,10,0,0">
             <Button Content="Box art from LaunchBox..." Click="FindArtwork" Margin="0,0,8,8" />
-            <Button Content="Change artwork..." Click="ChangeArtwork" Margin="0,0,8,8" ToolTip="Or drop a picture on this page" />
+            <Button Content="Change artwork..." Click="ChangeArtwork" Margin="0,0,8,8" ToolTip="Or drop a picture on this side of the page" />
             <Button x:Name="OwnArtwork" Content="Use the original" Click="ResetArtwork" Margin="0,0,8,8" />
           </WrapPanel>
           <WrapPanel Margin="0,4,0,0">
@@ -194,7 +194,7 @@
         </StackPanel>
         <Grid>
           <Grid.RowDefinitions><RowDefinition Height="3*" /><RowDefinition Height="Auto" /><RowDefinition Height="*" MinHeight="100" /></Grid.RowDefinitions>
-          <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <ScrollViewer x:Name="AboutScroll" VerticalScrollBarVisibility="Auto" AllowDrop="True" Background="Transparent" DragOver="DragPicture" Drop="DropShots">
             <StackPanel Margin="0,0,12,0">
               <StackPanel.Resources>
                 <Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style>
@@ -212,8 +212,8 @@
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
-                        <Button Click="OpenShot" Padding="0" Margin="0,0,8,8" Cursor="Hand" AutomationProperties.Name="Screenshot">
-                          <Image Height="94" Stretch="Uniform" Source="{Binding Converter={x:Static local:PictureConverter.Small}}" />
+                        <Button Click="OpenShot" Padding="0" Margin="0,0,8,8" Cursor="Hand" ToolTip="{Binding Tip}" AutomationProperties.Name="Screenshot">
+                          <Image Height="94" Stretch="Uniform" Source="{Binding File, Converter={x:Static local:PictureConverter.Small}}" />
                         </Button>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -221,10 +221,12 @@
                 </StackPanel>
                 <TextBlock x:Name="FactsText" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />
               </StackPanel>
-              <DockPanel x:Name="FactsBar" Margin="0,8,0,0">
-                <Button x:Name="WrongGameButton" DockPanel.Dock="Right" Click="WrongGame" Margin="12,0,0,0" FontSize="12" Padding="8,3" />
-                <TextBlock x:Name="FactsFrom" Opacity="0.55" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
-              </DockPanel>
+              <TextBlock x:Name="FactsFrom" Opacity="0.55" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+              <WrapPanel Margin="0,8,0,0">
+                <Button x:Name="DescribeButton" Click="Describe" Margin="0,0,8,8" FontSize="12" Padding="8,3" />
+                <Button Content="Add screenshots..." Click="AddShots" Margin="0,0,8,8" FontSize="12" Padding="8,3" ToolTip="Or drop pictures on this side of the page" />
+                <Button x:Name="WrongGameButton" Click="WrongGame" Margin="0,0,8,8" FontSize="12" Padding="8,3" />
+              </WrapPanel>
             </StackPanel>
           </ScrollViewer>
           <DockPanel Grid.Row="1" Margin="0,12,0,4">

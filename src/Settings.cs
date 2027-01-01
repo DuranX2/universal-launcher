@@ -35,6 +35,8 @@ public class Settings
         public string Notes { get; set; } = "";
         public DateTime? Played { get; set; }
         public string? Under { get; set; }      // the Key of its main game, for an expansion
+        public string? Text { get; set; }       // the player's own description, in place of LaunchBox's
+        public List<string>? Shots { get; set; }   // the player's own screenshots, in data\screenshots\own
         public int? LaunchBoxId { get; set; }   // the game it is in LaunchBox, if that was chosen by hand. 0: none
     }
 
@@ -101,10 +103,10 @@ public class Settings
     }
 
     // a picture is copied, so the chosen file may go. Returns the name to keep in the settings.
-    public static string KeepPicture(string file)
+    public static string KeepPicture(string file, string folder = "artwork")
     {
-        Directory.CreateDirectory(Path.Combine(App.Data, "artwork"));
-        string name = Path.Combine("artwork", $"{Guid.NewGuid():N}{Path.GetExtension(file)}");
+        Directory.CreateDirectory(Path.Combine(App.Data, folder));
+        string name = Path.Combine(folder, $"{Guid.NewGuid():N}{Path.GetExtension(file)}");
         File.Copy(file, Path.Combine(App.Data, name));
         return name;
     }
