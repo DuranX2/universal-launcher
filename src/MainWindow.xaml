@@ -91,7 +91,7 @@
         </DockPanel>
         <TextBlock x:Name="NoHits" DockPanel.Dock="Top" Margin="8,18" FontSize="15" Opacity="0.8" TextWrapping="Wrap" Visibility="Collapsed" />
         <TextBlock x:Name="NoGames" DockPanel.Dock="Top" Margin="8,24" FontSize="15" Opacity="0.8" TextWrapping="Wrap"
-                   Text="No games here yet. Add one by its program, scan a folder, or pick from the Start menu. The games themselves are never changed." />
+                   Text="No games here yet. Add one by its program, scan a folder, or pick from the Start menu. That changes nothing in the games themselves." />
         <ScrollViewer x:Name="LibraryScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
           <ItemsControl x:Name="GameList" KeyboardNavigation.DirectionalNavigation="Contained" Focusable="False">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -184,16 +184,47 @@
             <Button x:Name="PutUnderButton" Content="Put under another game..." Click="PutUnder" Margin="0,0,8,8" ToolTip="For an expansion: it moves onto the card of its main game" />
             <Button x:Name="UnstackButton" Content="Give it its own card" Click="Unstack" Margin="0,0,8,8" ToolTip="Take it out of the stack" />
           </WrapPanel>
+          <StackPanel x:Name="ScalingPanel" Margin="0,2,0,6">
+            <CheckBox x:Name="ScalingBox" Content="Keep my desktop resolution" Checked="ScalingSet" Unchecked="ScalingSet" IsEnabled="{Binding CanPlay}" ToolTipService.ShowOnDisabled="True"
+                      ToolTip="The game's picture is made larger to fit the screen, and the screen does not change its resolution. This changes the settings of the graphics wrapper in the game's folder. Turning it off puts them back." />
+            <TextBlock x:Name="ScalingNote" Opacity="0.65" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
           <TextBlock Text="{Binding Problem}" Foreground="#FFB86B" TextWrapping="Wrap" />
           <TextBlock x:Name="AboutPlace" Opacity="0.75" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
         </StackPanel>
         <Grid>
-          <Grid.RowDefinitions><RowDefinition Height="3*" /><RowDefinition Height="Auto" /><RowDefinition Height="2*" MinHeight="100" /></Grid.RowDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="3*" /><RowDefinition Height="Auto" /><RowDefinition Height="*" MinHeight="100" /></Grid.RowDefinitions>
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="0,0,12,0">
+              <StackPanel.Resources>
+                <Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style>
+              </StackPanel.Resources>
               <TextBlock Text="{Binding System}" Opacity="0.65" />
               <TextBlock Text="{Binding Note}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,6,0,0" />
               <TextBlock Text="{Binding About}" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />
+              <StackPanel x:Name="FactsPanel">
+                <TextBlock x:Name="FactsLine" Opacity="0.8" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <StackPanel x:Name="ShotsPanel" Margin="0,12,0,0">
+                  <Button x:Name="ShotsAsk" Content="Show screenshots from LaunchBox" Click="WantShots"
+                          ToolTip="They are downloaded from LaunchBox's website when a game's page is opened, for all games from now on, and kept in data" />
+                  <TextBlock x:Name="ShotsState" Opacity="0.65" FontSize="12" TextWrapping="Wrap" />
+                  <ItemsControl x:Name="ShotList" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Click="OpenShot" Padding="0" Margin="0,0,8,8" Cursor="Hand" AutomationProperties.Name="Screenshot">
+                          <Image Height="94" Stretch="Uniform" Source="{Binding Converter={x:Static local:PictureConverter.Small}}" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+                <TextBlock x:Name="FactsText" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />
+              </StackPanel>
+              <DockPanel x:Name="FactsBar" Margin="0,8,0,0">
+                <Button x:Name="WrongGameButton" DockPanel.Dock="Right" Click="WrongGame" Margin="12,0,0,0" FontSize="12" Padding="8,3" />
+                <TextBlock x:Name="FactsFrom" Opacity="0.55" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </DockPanel>
             </StackPanel>
           </ScrollViewer>
           <DockPanel Grid.Row="1" Margin="0,12,0,4">

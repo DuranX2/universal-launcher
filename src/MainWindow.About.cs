@@ -35,6 +35,8 @@ public partial class MainWindow
         Library.Visibility = Visibility.Collapsed;
         AboutPage.Visibility = Visibility.Visible;
         ShowStack();
+        ShowScaling();
+        ShowFacts();
     }
 
     void CloseAbout(object sender, RoutedEventArgs e) => CloseAbout();
@@ -43,6 +45,7 @@ public partial class MainWindow
     {
         SaveNotes();
         about = null;
+        factsStop?.Cancel();
         AboutPage.Visibility = Visibility.Collapsed;
         Library.Visibility = Visibility.Visible;
     }

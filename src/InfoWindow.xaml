@@ -1,0 +1,33 @@
+<Window x:Class="UniversalLauncher.InfoWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ThemeMode="Dark"
+        Title="Which game is it?" Width="860" Height="620" MinWidth="560" MinHeight="360">
+  <DockPanel Margin="20">
+    <TextBox x:Name="FindBox" DockPanel.Dock="Top" TextChanged="Typed" AutomationProperties.Name="Find" />
+    <TextBlock x:Name="State" DockPanel.Dock="Top" Opacity="0.7" Margin="2,8,0,8" TextWrapping="Wrap" />
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
+      <Button Content="Show nothing for it" Click="UseNone" ToolTip="When LaunchBox does not have this game" />
+      <Button Content="Choose automatically" Click="UseBest" Margin="8,0,0,0" ToolTip="Back to the entry with the same title" />
+      <Button x:Name="UseButton" DockPanel.Dock="Right" Content="Use this" IsDefault="True" IsEnabled="False" Click="Use" Style="{DynamicResource AccentButtonStyle}" MinWidth="110" />
+      <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+    </DockPanel>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="5*" /><ColumnDefinition Width="5*" /></Grid.ColumnDefinitions>
+      <ListBox x:Name="List" SelectionChanged="Picked" MouseDoubleClick="DoubleClicked" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Games in LaunchBox">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Margin="0,3">
+              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Where}" Opacity="0.65" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <ScrollViewer Grid.Column="1" Margin="16,0,0,0" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,10,0">
+          <TextBlock x:Name="Line" Opacity="0.75" TextWrapping="Wrap" />
+          <TextBlock x:Name="Words" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

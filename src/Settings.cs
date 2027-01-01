@@ -26,7 +26,7 @@ public class Collection
     public static string[] Colors { get; } = ["#4CC2FF", "#3DDC97", "#F2D45C", "#FFB35C", "#FF8A80", "#C4A1FF", "#B8C0CC"];
 }
 
-// All that is changed in the launcher, in data\settings.json. The games' own files are never written.
+// All that is changed in the launcher, in data\settings.json. The games' own files are not written, except by Scaling when it is asked to.
 public class Settings
 {
     public class Extra
@@ -35,6 +35,7 @@ public class Settings
         public string Notes { get; set; } = "";
         public DateTime? Played { get; set; }
         public string? Under { get; set; }      // the Key of its main game, for an expansion
+        public int? LaunchBoxId { get; set; }   // the game it is in LaunchBox, if that was chosen by hand. 0: none
     }
 
     // A game folder that was put on another drive. From is where its port.json and paths say it is, At is where it is now.
@@ -54,6 +55,7 @@ public class Settings
     public List<Move> Moves { get; set; } = [];
     public bool NoUpdateCheck { get; set; }         // do not look for a new version at the start
     public string? LaunchBox { get; set; }          // its folder, if it is not found by itself
+    public bool Screenshots { get; set; }           // may fetch screenshots from LaunchBox's website
     public string? SaveManager { get; set; }        // the Emulator Save Manager to open, if not the installed one
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };

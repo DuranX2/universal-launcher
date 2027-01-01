@@ -78,6 +78,9 @@ public partial class MainWindow
     {
         if (!TrySave(out string? why)) Say("This was not saved: " + why);
         LoadGames();
+        var problems = new List<string>();
+        Scaling.Tidy(all, problems);
+        if (problems.Count > 0) Say(string.Join("\n", problems));
     }
 
     void NewCollection(object sender, RoutedEventArgs e)

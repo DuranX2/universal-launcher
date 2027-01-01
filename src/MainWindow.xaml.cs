@@ -138,6 +138,7 @@ public partial class MainWindow : Window
                 settings.For(g).Played = g.Played = DateTime.Now;
                 started = true;
             }
+            backdrop.For([.. all.Where(g => g.Running && Scaling.IsOn(g))]);
             if (started) { TrySave(out _); Arrange(); }
             if (closeLater && !all.Any(g => g.Running && g.Collection.Bugs) && !watcher.Busy && copying == null) Quit();
         }
@@ -265,5 +266,5 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e) { base.OnClosed(e); Quit(); }
 
-    void Quit() { poll.Stop(); watcher.Dispose(); Application.Current.Shutdown(); }
+    void Quit() { poll.Stop(); backdrop.For([]); watcher.Dispose(); Application.Current.Shutdown(); }
 }

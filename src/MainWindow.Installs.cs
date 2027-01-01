@@ -54,6 +54,7 @@ public partial class MainWindow
     {
         Install i = InstallOf(sender);
         if (!Idle(i)) return;
+        if (i.Games.Any(Scaling.IsOn)) { Say("Turn off \u201cKeep my desktop resolution\u201d on its page first, and on again after the move."); return; }
         var pick = new OpenFolderDialog { Title = $"Where should the folder of {i.Name} go?" };
         if (pick.ShowDialog(this) == true) await Move(i, pick.FolderName);
     }

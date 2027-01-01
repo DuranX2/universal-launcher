@@ -23,7 +23,7 @@ A collection can hold games from any number of folders and drives. Removing it, 
 - **From the Start menu...**: what is installed on this PC, wherever it is. Type to find a game.
 
 **Edit...** on a game's page or with a right click changes its title, system, year, series, program, arguments, saves folder and box art.
-Nothing is ever written in the folder of an added game.
+Nothing is written in the folder of an added game, unless you turn on **Keep my desktop resolution** for it (see below).
 
 DOS programs without DOSBox are not started yet. Add a shortcut or a `.bat` that starts them in DOSBox.
 
@@ -53,6 +53,26 @@ LaunchBox is only read. If it is in an unusual place, the launcher asks where.
 
 A click on a cover opens the game's page, with your own notes. **Sort by** is remembered for each collection. By name, the games of one series stand
 together, in the order they first came out. Recently played counts from the first time a game ran while the launcher was open.
+
+## About the game
+
+With **LaunchBox** on this PC, a game's page also shows its description, genre, makers, year, players and rating, from LaunchBox's own database, which is only read.
+It goes by the title, and the year if there is one.
+
+- **Wrong game?** chooses another entry, or none. **Find it in LaunchBox...** is there when nothing was found.
+- **Show screenshots from LaunchBox** turns screenshots on for all games. They are downloaded from `images.launchbox-app.com` when a game's page is opened,
+  and kept in `data\screenshots`. Nothing is downloaded before you press it. A click on one shows it large.
+
+## Keep my desktop resolution
+
+Old games often switch the screen to a low resolution, which moves the windows and icons on the desktop. For games that come with the graphics wrapper
+**dgVoodoo** (a `dgVoodoo.conf` beside the program), this switch on the game's page makes dgVoodoo enlarge the picture to the screen instead, in its own shape.
+It is off for every game until you turn it on.
+
+- It changes `Resolution` and `ScalingMode` in that `dgVoodoo.conf`, and counts from the next start of the game. Games in the same folder share it.
+- Turning it off, or taking the game out of the launcher, puts the file back as it was. If you changed something else in it in between, that stays.
+- While such a game is in front, the launcher keeps the desktop behind it black, since some games draw their films and first pictures small. Leave the launcher open for that.
+- The launcher does not come with dgVoodoo, and games without it do not have the switch.
 
 ## Bugs
 

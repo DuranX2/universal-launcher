@@ -34,6 +34,13 @@ public class Search
         "xi" => "11", "xii" => "12", "xiii" => "13", _ => null,
     };
 
+    // one word for a whole title, the same however it is written: "The Hexen II" and "hexen 2"
+    public static string Plain(string title)
+    {
+        string[] words = Tokens(title);
+        return string.Concat((words.Length > 1 && words[0] == "the" ? words[1..] : words).Select(w => Number(w) ?? w));
+    }
+
     // lower case, without accents; an apostrophe does not part a word
     static string[] Tokens(string text)
     {
