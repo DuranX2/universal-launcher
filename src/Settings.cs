@@ -29,7 +29,13 @@ public class Collection
 // All that is changed in the launcher, in data\settings.json. The games' own files are never written.
 public class Settings
 {
-    public class Extra { public string? Picture { get; set; } public string Notes { get; set; } = ""; public DateTime? Played { get; set; } }
+    public class Extra
+    {
+        public string? Picture { get; set; }
+        public string Notes { get; set; } = "";
+        public DateTime? Played { get; set; }
+        public string? Under { get; set; }      // the Key of its main game, for an expansion
+    }
 
     // A game folder that was put on another drive. From is where its port.json and paths say it is, At is where it is now.
     public class Move

@@ -27,6 +27,24 @@ Nothing is ever written in the folder of an added game.
 
 DOS programs without DOSBox are not started yet. Add a shortcut or a `.bat` that starts them in DOSBox.
 
+## Finding a game
+
+Type in the search box, or just start typing in the library. **Ctrl+F** goes to the box from anywhere, **Esc** empties it, and Enter goes to the games found.
+It looks at title, series, system and year, and forgives how a title is written: `fear` finds F.E.A.R., `hexen 2` finds Hexen II, and `nolf` finds
+No One Lives Forever. It searches the open collection, and says so if only another one has the game.
+
+## Expansions
+
+Expansions can be stacked on their main game, so that they share one card. **Play** on a stack asks which one to start. A click on the cover opens the page,
+where each of them can be chosen at the top, with its own notes, artwork and settings.
+
+- **Stack expansions...** looks for them in the collection: games called "Game: More" beside "Game", and games in the folder of an older one of the same series.
+  The ones installed together are ticked. Look through the list, since a sequel can be named like an expansion.
+- **Put under another game...**, with a right click or on a game's page, does it for one game.
+- **Give it its own card** on an expansion's page takes it out of the stack.
+
+An expansion without artwork shows that of its main game. Searching for an expansion finds it by itself, ready to play. Nothing changes in the games' folders.
+
 ## Box art, notes and order
 
 A cover comes from **LaunchBox** if it is on this PC and has one for exactly the same title, Windows covers first. **Box art from LaunchBox...** searches

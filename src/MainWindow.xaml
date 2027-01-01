@@ -11,7 +11,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid>
-              <Border CornerRadius="10,10,0,0" Background="{Binding Picture, Converter={x:Static local:PictureConverter.Glow}}" />
+              <Border CornerRadius="10,10,0,0" Background="{Binding Shown, Converter={x:Static local:PictureConverter.Glow}}" />
               <Border CornerRadius="10,10,0,0">
                 <Border.Background>
                   <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#66101418" /><GradientStop Color="#D0101418" Offset="1" /></LinearGradientBrush>
@@ -19,7 +19,7 @@
               </Border>
               <Image Source="{Binding Icon}" MaxWidth="96" MaxHeight="96" StretchDirection="DownOnly" RenderOptions.BitmapScalingMode="HighQuality" />
               <Image x:Name="Box" Margin="12,14,12,12" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5"
-                     Source="{Binding Picture, Converter={x:Static local:PictureConverter.Cover}}">
+                     Source="{Binding Shown, Converter={x:Static local:PictureConverter.Cover}}">
                 <Image.RenderTransform><ScaleTransform /></Image.RenderTransform>
                 <Image.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Opacity="0.6" /></Image.Effect>
               </Image>
@@ -71,17 +71,25 @@
       <Image x:Name="Wallpaper" Opacity="0.2" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
       <DockPanel x:Name="Library" Margin="4,12,4,0">
         <TextBlock x:Name="Problems" DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="#FFB86B" Margin="6" Visibility="Collapsed" />
-        <DockPanel DockPanel.Dock="Top" Margin="7,0,16,6">
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="7,0,16,6">
           <Button Content="Add a game..." Click="AddGame" Margin="0,0,8,0" ToolTip="Pick its program or a shortcut to it" />
           <Button Content="Scan a folder..." Click="ScanFolder" Margin="0,0,8,0" ToolTip="Look for games in a folder, and tick the ones you want" />
-          <Button Content="From the Start menu..." Click="ScanStartMenu" ToolTip="Tick the games among what is installed on this PC" />
+          <Button Content="From the Start menu..." Click="ScanStartMenu" ToolTip="Tick the games among what is installed on this PC" Margin="0,0,8,0" />
+          <Button x:Name="StackButton" Content="Stack expansions..." Click="SuggestStacks" ToolTip="Put expansions on the card of their main game" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <DockPanel DockPanel.Dock="Top" Margin="7,2,16,8">
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="16,0,0,0">
           <TextBlock Text="Sort by" Opacity="0.75" VerticalAlignment="Center" Margin="0,0,10,0" />
           <ComboBox x:Name="SortBox" Width="170" SelectionChanged="SortPicked" AutomationProperties.Name="Sort by" />
         </StackPanel>
+        <Grid>
+          <TextBox x:Name="FindBox" TextChanged="Find" PreviewKeyDown="FindKey" Padding="10,6,36,6" AutomationProperties.Name="Search the games" />
+          <TextBlock x:Name="FindHint" Text="Search by title, series, system or year" Opacity="0.55" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0,0,0" />
+          <Button x:Name="ClearFind" Content="&#x2715;" Click="StopFinding" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" Padding="7,2" FontSize="12"
+                  Background="Transparent" BorderThickness="0" Visibility="Collapsed" ToolTip="Show all games again" AutomationProperties.Name="Clear the search" />
+        </Grid>
         </DockPanel>
+        <TextBlock x:Name="NoHits" DockPanel.Dock="Top" Margin="8,18" FontSize="15" Opacity="0.8" TextWrapping="Wrap" Visibility="Collapsed" />
         <TextBlock x:Name="NoGames" DockPanel.Dock="Top" Margin="8,24" FontSize="15" Opacity="0.8" TextWrapping="Wrap"
                    Text="No games here yet. Add one by its program, scan a folder, or pick from the Start menu. The games themselves are never changed." />
         <ScrollViewer x:Name="LibraryScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -89,7 +97,13 @@
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Width="212" Margin="7" CornerRadius="10" Background="#14FFFFFF">
+                <Grid Width="212" Margin="7" Visibility="{Binding Listed, Converter={StaticResource Show}}">
+                <!-- the edges of the cards behind it -->
+                <Grid VerticalAlignment="Top" Visibility="{Binding IsStack, Converter={StaticResource Show}}">
+                  <Border Height="12" Margin="18,-7,18,0" VerticalAlignment="Top" CornerRadius="8,8,0,0" Background="#FF3A3F45" />
+                  <Border Height="12" Margin="9,-4,9,0" VerticalAlignment="Top" CornerRadius="9,9,0,0" Background="#FF565D66" />
+                </Grid>
+                <Border CornerRadius="10" Background="#14FFFFFF">
                   <Border.ContextMenu>
                     <ContextMenu>
                       <MenuItem Header="Play" Click="Play" IsEnabled="{Binding CanPlay}" />
@@ -99,24 +113,32 @@
                       <MenuItem Header="Change artwork..." Click="ChangeArtwork" />
                       <MenuItem Header="Bugs" Click="ShowBugs" Visibility="{Binding ShowBugs, Converter={StaticResource Show}}" />
                       <MenuItem Header="Edit..." Click="EditGame" Visibility="{Binding IsAdded, Converter={StaticResource Show}}" />
+                      <MenuItem Header="Put under another game..." Click="PutUnder" />
                       <MenuItem Header="Take out of the collection..." Click="TakeOut" Visibility="{Binding IsAdded, Converter={StaticResource Show}}" />
                     </ContextMenu>
                   </Border.ContextMenu>
                   <StackPanel>
-                    <Button Height="286" Style="{StaticResource CoverButton}" Click="ShowAbout" ToolTip="{Binding CoverTip}"
-                            AutomationProperties.Name="About and notes" AutomationProperties.HelpText="{Binding Title}" />
+                    <Grid>
+                      <Button Height="286" Style="{StaticResource CoverButton}" Click="ShowAbout" ToolTip="{Binding CoverTip}"
+                              AutomationProperties.Name="About and notes" AutomationProperties.HelpText="{Binding Title}" />
+                      <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0" Padding="8,3" CornerRadius="9" Background="#E6101418" IsHitTestVisible="False"
+                              Visibility="{Binding IsStack, Converter={StaticResource Show}}">
+                        <TextBlock Text="{Binding StackText}" FontSize="12" />
+                      </Border>
+                    </Grid>
                     <StackPanel Margin="12,10,12,12">
                       <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
                       <TextBlock Text="{Binding System}" Opacity="0.65" FontSize="12" Margin="0,2,0,0" />
                       <TextBlock Text="{Binding Problem}" Foreground="#FFB86B" FontSize="12" TextWrapping="Wrap" Visibility="{Binding Missing, Converter={StaticResource Show}}" />
                       <DockPanel Margin="0,10,0,0">
                         <Button DockPanel.Dock="Right" Content="{Binding BugText}" Click="ShowBugs" Visibility="{Binding ShowBugs, Converter={StaticResource Show}}" />
-                        <Button Content="{Binding PlayText}" IsEnabled="{Binding CanPlay}" Click="Play" HorizontalAlignment="Left"
+                        <Button Content="{Binding CardPlayText}" IsEnabled="{Binding CardCanPlay}" Click="PlayCard" HorizontalAlignment="Left"
                                 MinWidth="72" Style="{DynamicResource AccentButtonStyle}" AutomationProperties.HelpText="{Binding Title}" />
                       </DockPanel>
                     </StackPanel>
                   </StackPanel>
                 </Border>
+                </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -127,12 +149,17 @@
           <Button x:Name="BackButton" Content="Back" Click="CloseAbout" DockPanel.Dock="Left" Margin="0,0,14,0" />
           <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
+        <ListBox x:Name="StackList" DockPanel.Dock="Top" Margin="0,0,0,12" SelectionChanged="StackPicked" Background="Transparent" BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Main game and expansions">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding ShortTitle}" Margin="4,3" ToolTip="{Binding Title}" /></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
         <StackPanel DockPanel.Dock="Left" Width="400" Margin="0,0,20,0">
           <Grid Height="270">
             <Border CornerRadius="10" Background="{Binding Screenshot, Converter={x:Static local:PictureConverter.Backdrop}}" />
             <Grid Visibility="{Binding HasCover, Converter={StaticResource Show}}">
               <Border CornerRadius="10" Background="#8C101418" />
-              <Image Margin="14" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Picture, Converter={x:Static local:PictureConverter.Cover}}">
+              <Image Margin="14" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding Shown, Converter={x:Static local:PictureConverter.Cover}}">
                 <Image.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.7" /></Image.Effect>
               </Image>
             </Grid>
@@ -152,6 +179,10 @@
           <WrapPanel x:Name="AddedButtons">
             <Button Content="Edit..." Click="EditGame" Margin="0,0,8,8" />
             <Button Content="Take out of the collection..." Click="TakeOut" Margin="0,0,8,8" />
+          </WrapPanel>
+          <WrapPanel>
+            <Button x:Name="PutUnderButton" Content="Put under another game..." Click="PutUnder" Margin="0,0,8,8" ToolTip="For an expansion: it moves onto the card of its main game" />
+            <Button x:Name="UnstackButton" Content="Give it its own card" Click="Unstack" Margin="0,0,8,8" ToolTip="Take it out of the stack" />
           </WrapPanel>
           <TextBlock Text="{Binding Problem}" Foreground="#FFB86B" TextWrapping="Wrap" />
           <TextBlock x:Name="AboutPlace" Opacity="0.75" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />

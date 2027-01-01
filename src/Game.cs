@@ -43,9 +43,10 @@ public class Game : Observable
     public string? Screenshot { get; private init; }
     public string? OwnPicture { get; private init; }     // the port's: its box art, or the screenshot if it has none
     string? picture;
-    public string? Picture { get => picture; set { picture = value; Changed(); Changed(nameof(HasCover)); Changed(nameof(Icon)); } }
-    public System.Windows.Media.ImageSource? Icon => Picture == null ? Native.IconOf(Start) : null;   // better than an empty card
-    public bool HasCover => Picture != null && Picture != Screenshot;
+    public string? Picture { get => picture; set { picture = value; StackChanged(); foreach (Game g in Stack) g.StackChanged(); } }
+    public string? Shown => Picture ?? Main?.Picture;    // an expansion without a picture has that of its main game
+    public System.Windows.Media.ImageSource? Icon => Shown == null ? Native.IconOf(Start) : null;   // better than an empty card
+    public bool HasCover => Shown != null && Shown != Screenshot;
     public string CoverTip => Note == "" ? "About and notes" : Note;
     public bool Pause { get; private init; } = true;     // hold the game still while a bug is described
 
@@ -57,10 +58,28 @@ public class Game : Observable
     public bool Running
     {
         get => running;
-        set { if (running == value) return; running = value; Changed(); Changed(nameof(PlayText)); Changed(nameof(CanPlay)); }
+        set { if (running == value) return; running = value; Changed(); Changed(nameof(PlayText)); Changed(nameof(CanPlay)); StackChanged(); Main?.StackChanged(); }
     }
     public string PlayText => Running ? "Running" : "Play";
     public bool CanPlay => Found && !Running;
+
+    // A main game has its expansions here, and its card stands for all of them. An expansion has only Main. See Stacks.
+    public Game? Main { get; set; }
+    public Game[] Stack { get; set; } = [];
+    public IEnumerable<Game> Whole => Stack.Prepend(this);
+    public bool IsStack => Stack.Length > 0;
+    public string StackText => Stack.Length == 1 ? "1 expansion" : Stack.Length + " expansions";
+    public string CardPlayText => Whole.Any(g => g.Running) ? "Running" : "Play";
+    public bool CardCanPlay => Whole.Any(g => g.CanPlay);
+    public DateTime? CardPlayed => Whole.Max(g => g.Played);
+    public string ShortTitle => Main != null && Title.StartsWith(Main.Title, StringComparison.OrdinalIgnoreCase) && Title[Main.Title.Length..].TrimStart(' ', ':', '-') is { Length: > 0 } rest ? rest : Title;
+    public void StackChanged()
+    {
+        foreach (string name in (string[])[nameof(Picture), nameof(Shown), nameof(HasCover), nameof(Icon), nameof(Main), nameof(IsStack), nameof(StackText), nameof(CardPlayText), nameof(CardCanPlay)]) Changed(name);
+    }
+
+    bool listed = true;
+    public bool Listed { get => listed; set { if (listed == value) return; listed = value; Changed(); } }   // its card is shown
 
     int bugCount;
     public int BugCount
@@ -133,15 +152,15 @@ public class Game : Observable
     }
 
     // "Game 2" before "Game 10"
-    static readonly StringComparer Names = StringComparer.Create(CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
+    public static readonly StringComparer Names = StringComparer.Create(CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering);
 
-    static IOrderedEnumerable<Game> ByName(IEnumerable<Game> games) => games.OrderBy(g => g.Series, Names).ThenBy(g => g.Year).ThenBy(g => g.Title, Names);
+    public static IOrderedEnumerable<Game> ByName(IEnumerable<Game> games) => games.OrderBy(g => g.Series, Names).ThenBy(g => g.Year).ThenBy(g => g.Title, Names);
 
     // The choices of "Sort by". Each gets the games by name, and leaves equal ones in that order.
     public static readonly Dictionary<string, Func<IEnumerable<Game>, IEnumerable<Game>>> Sorts = new()
     {
         ["Name"] = games => games,
-        ["Recently played"] = games => games.OrderByDescending(g => g.Played),
+        ["Recently played"] = games => games.OrderByDescending(g => g.CardPlayed),
         ["Oldest first"] = games => games.OrderBy(g => g.Year == 0 ? int.MaxValue : g.Year),
         ["Newest first"] = games => games.OrderByDescending(g => g.Year),
         ["System"] = games => games.OrderBy(g => g.System, Names),

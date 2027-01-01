@@ -47,6 +47,7 @@ public partial class MainWindow
         Arrange();
         ListInstalls();
         NoGames.Visibility = games.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        StackButton.IsEnabled = games.Count > 1;
         BugTab.Visibility = c.Bugs ? Visibility.Visible : Visibility.Collapsed;
         if (!c.Bugs && Tabs.SelectedItem == BugTab) Tabs.SelectedIndex = 0;
         if (Tabs.SelectedItem == BugTab) BugList.SelectedIndex = 0;
@@ -110,6 +111,7 @@ public partial class MainWindow
     // its notes and picture go with it; the game itself is not touched
     void Forget(Info i)
     {
+        foreach (var other in settings.Games.Values) if (i.Id != null && other.Under == i.Id) other.Under = null;
         if (i.Id == null || !settings.Games.Remove(i.Id, out var extra)) return;
         DropPicture(extra.Picture);
     }
@@ -160,7 +162,7 @@ public partial class MainWindow
     {
         var window = new GameWindow(info, cover, current.Saves, isNew, LaunchBoxFolder) { Owner = this };
         if (window.ShowDialog() != true) return;
-        if (isNew) current.Added.Add(window.Result);
+        if (isNew) { current.Added.Add(window.Result); FindBox.Clear(); }
         else current.Added[current.Added.FindIndex(i => i.Id == info.Id)] = window.Result;
         if (window.Cover != null && (isNew || window.Cover != cover)) Keep(info.Id!, window.Cover);
         Changed();
@@ -179,7 +181,7 @@ public partial class MainWindow
     {
         if (!Free()) return;
         Game g = GameOf(sender);
-        if (!Ask($"Take {g.Title} out of {current.Name}?\n\nYour notes and artwork for it here go too. The game itself stays on your PC.")) return;
+        if (!Ask($"Take {g.Title} out of {current.Name}?\n\nYour notes and artwork for it here go too. The game itself stays on your PC." + (g.IsStack ? " Its expansions stay in the collection, each with a card of its own." : ""))) return;
         SaveNotes();
         current.Added.RemoveAll(i => i.Id == g.Added!.Id);
         Forget(g.Added!);
@@ -204,6 +206,7 @@ public partial class MainWindow
         string?[] covers = LaunchBox.Folder(settings) is string folder ? await Covers([.. infos.Select(i => i.Title)], folder) : new string?[infos.Length];
         while (copying != null || watcher.Busy) await Task.Delay(300);
         current.Added.AddRange(infos);
+        FindBox.Clear();
         for (int i = 0; i < infos.Length; i++) if (covers[i] is string cover) Keep(infos[i].Id!, cover);
         Changed();
     }

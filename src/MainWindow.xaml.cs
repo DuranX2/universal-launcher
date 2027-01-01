@@ -30,7 +30,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         shown = CollectionViewSource.GetDefaultView(bugs);
-        shown.Filter = o => ((Bug)o).Game.Collection == current && (Filter.SelectedItem is not Game g || ((Bug)o).Game == g);
+        shown.Filter = o => ((Bug)o).Game.Collection == current && (Filter.SelectedItem is not Game g || IsOf((Bug)o, g));
         BugList.ItemsSource = shown;
         Filter.DisplayMemberPath = "";
         Filter.ItemTemplate = (DataTemplate)System.Windows.Markup.XamlReader.Parse(
@@ -61,6 +61,7 @@ public partial class MainWindow : Window
             all.AddRange(its);
         }
         Game.FindShared(all);
+        Stacks.Link(all, settings);
         SaveList.Write(all, problems);
         ShowProblems(problems);
 
@@ -76,9 +77,11 @@ public partial class MainWindow : Window
         };
     }
 
-    // The cards are only made again when the order is another one: that also takes the focus from them.
+    // The cards are only made again when the order is another one: that also takes the focus from them. Expansions and what does
+    // not fit the search have a card too, which is not shown, so that typing stays quick.
     void Arrange()
     {
+        ShowFound();
         Game[] sorted = [.. Game.Sorts[(string)SortBox.SelectedItem](games)];
         if (GameList.ItemsSource is not Game[] now || !now.SequenceEqual(sorted)) GameList.ItemsSource = sorted;
     }
@@ -103,11 +106,14 @@ public partial class MainWindow : Window
 
     void Count()
     {
-        foreach (Game g in all) g.BugCount = bugs.Count(b => b.Game == g);
-        int here = games.Sum(g => g.BugCount);
+        foreach (Game g in all) g.BugCount = bugs.Count(b => IsOf(b, g));
+        int here = bugs.Count(b => b.Game.Collection == current);
         BugTab.Header = here == 0 ? "Bugs" : $"Bugs ({here})";
         NoBugs.Visibility = shown.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    // the bugs of a main game are those of its expansions too
+    static bool IsOf(Bug b, Game g) => b.Game == g || b.Game.Main == g;
 
     void OnMarked(Bug bug)
     {
@@ -140,7 +146,11 @@ public partial class MainWindow : Window
 
     void Play(object sender, RoutedEventArgs e)
     {
-        var game = (Game)((FrameworkElement)sender).DataContext;
+        Play((Game)((FrameworkElement)sender).DataContext);
+    }
+
+    void Play(Game game)
+    {
         if (copying is Install i && i.Games.Contains(game)) { Say($"{game.Title} is being copied. Play it when that is done, or cancel the copy."); return; }
         try { game.Play(); game.Running = true; }
         catch (Exception x) when (x is Win32Exception or IOException) { Say($"{game.Title} did not start: {x.Message}"); }

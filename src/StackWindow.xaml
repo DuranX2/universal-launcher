@@ -1,0 +1,26 @@
+<Window x:Class="UniversalLauncher.StackWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ThemeMode="Dark"
+        Title="Stack expansions" Width="720" Height="680" MinWidth="520" MinHeight="360">
+  <DockPanel Margin="20">
+    <TextBlock x:Name="Place" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10" />
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+      <Button Content="Untick all" Click="UntickAll" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0" />
+        <Button x:Name="StackButton" IsDefault="True" Click="Use" Style="{DynamicResource AccentButtonStyle}" MinWidth="130" />
+      </StackPanel>
+    </DockPanel>
+    <ListBox x:Name="List" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewKeyDown="ListKey" AutomationProperties.Name="Expansions">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <CheckBox IsChecked="{Binding Chosen}" Click="Ticked" HorizontalAlignment="Stretch" Focusable="False" AutomationProperties.Name="{Binding Title}">
+            <StackPanel>
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Hint}" Opacity="0.65" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </CheckBox>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

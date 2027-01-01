@@ -16,9 +16,12 @@ public partial class MainWindow
 
     static Game GameOf(object sender) => (Game)((FrameworkElement)sender).DataContext;
 
-    void ShowAbout(object sender, RoutedEventArgs e)
+    void ShowAbout(object sender, RoutedEventArgs e) { ShowPage(GameOf(sender)); BackButton.Focus(); }
+
+    void ShowPage(Game game)
     {
-        about = GameOf(sender);
+        SaveNotes();
+        about = game;
         AboutPage.DataContext = about;
         filling = true;
         Notes.Text = settings.Games.TryGetValue(about.Key, out var extra) ? extra.Notes : "";
@@ -31,7 +34,7 @@ public partial class MainWindow
         AddedButtons.Visibility = about.IsAdded ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = Visibility.Collapsed;
         AboutPage.Visibility = Visibility.Visible;
-        BackButton.Focus();
+        ShowStack();
     }
 
     void CloseAbout(object sender, RoutedEventArgs e) => CloseAbout();
